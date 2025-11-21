@@ -1,14 +1,13 @@
 flowchart TD
-  Start[Landing Page]
-  SignUpPage[Sign Up Page]
-  SignInPage[Sign In Page]
-  AuthAPI[Authentication API Endpoint]
-  DashboardPage[Dashboard Page]
-  Start -->|Select Sign Up| SignUpPage
-  Start -->|Select Sign In| SignInPage
-  SignUpPage -->|Submit Credentials| AuthAPI
-  SignInPage -->|Submit Credentials| AuthAPI
-  AuthAPI -->|Success| DashboardPage
-  AuthAPI -->|Error| SignUpPage
-  AuthAPI -->|Error| SignInPage
-  DashboardPage -->|Click Logout| Start
+  Start[Start] --> Auth{Authenticated?}
+  Auth -->|No| Login[Login or Register]
+  Auth -->|Yes| Dashboard[Dashboard]
+  Login --> Auth
+  Dashboard --> ProjectsList[View Projects]
+  Dashboard --> MyTasks[View Tasks Assigned]
+  Dashboard --> Settings[Settings]
+  ProjectsList --> ProjectDetail[Open Project]
+  ProjectDetail --> TaskList[View Tasks]
+  ProjectDetail --> CreateTask[Create Task]
+  TaskList --> EditTask[Edit Task]
+  TaskList --> DeleteTask[Delete Task]

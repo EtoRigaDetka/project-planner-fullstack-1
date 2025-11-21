@@ -1,117 +1,88 @@
-# Project Requirements Document: codeguide-starter
-
----
+# Project Requirements Document (PRD)
 
 ## 1. Project Overview
 
-The **codeguide-starter** project is a boilerplate web application that provides a ready-made foundation for any web project requiring secure user authentication and a post-login dashboard. It sets up the common building blocks—sign-up and sign-in pages, API routes to handle registration and login, and a simple dashboard interface driven by static data. By delivering this skeleton, it accelerates development time and ensures best practices are in place from day one.
+This project is a web-based project planner application built on top of a Next.js full-stack template. It provides authenticated users with their own private workspace to create, organize, and track projects and tasks. By handling core boilerplate—user authentication, database integration, theming, and UI components—it lets developers focus quickly on the unique features of a project management tool.
 
-This starter kit is being built to solve the friction developers face when setting up repeated common tasks: credential handling, session management, page routing, and theming. Key objectives include: 1) delivering a fully working authentication flow (registration & login), 2) providing a gated dashboard area upon successful login, 3) establishing a clear, maintainable project structure using Next.js and TypeScript, and 4) demonstrating a clean theming approach with global and section-specific CSS. Success is measured by having an end-to-end login journey in under 200 lines of code and zero runtime type errors.
-
----
+The purpose of this planner is to offer a modern, responsive interface (with dark mode included) where individuals or teams can manage multiple projects, assign tasks, set deadlines, and monitor progress. Key objectives are: secure user login, reliable data storage (projects, tasks, users), intuitive dashboards, and a modular codebase that scales to future enhancements like real-time collaboration or reporting.
 
 ## 2. In-Scope vs. Out-of-Scope
 
-### In-Scope (Version 1)
-- User registration (sign-up) form with validation
-- User login (sign-in) form with validation
-- Next.js API routes under `/api/auth/route.ts` handling:
-  - Credential validation
-  - Password hashing (e.g., bcrypt)
-  - Session creation or JWT issuance
-- Protected dashboard pages under `/dashboard`:
-  - `layout.tsx` wrapping dashboard content
-  - `page.tsx` rendering static data from `data.json`
-- Global application layout in `/app/layout.tsx`
-- Basic styling via `globals.css` and `dashboard/theme.css`
-- TypeScript strict mode enabled
+**In-Scope (v1):**
+- User authentication (sign up / sign in) via Better Auth library
+- PostgreSQL database with Drizzle ORM for schema definitions and CRUD operations
+- Protected dashboard displaying a list of user’s projects
+- Project CRUD: create, read (list & detail), update, delete
+- Task CRUD within each project (status enum, due date, assignment)
+- Responsive UI built with Next.js App Router, Tailwind CSS, and shadcn/ui components
+- Dark mode toggle and basic theming
+- Docker setup for local development and Vercel deployment readiness
+- Input validation using Zod in API routes
 
-### Out-of-Scope (Later Phases)
-- Integration with a real database (PostgreSQL, MongoDB, etc.)
-- Advanced authentication flows (password reset, email verification, MFA)
-- Role-based access control (RBAC)
-- Multi-tenant or white-label theming
-- Unit, integration, or end-to-end testing suites
-- CI/CD pipeline and production deployment scripts
-
----
+**Out-of-Scope (Phase 1):**
+- Real-time updates or WebSockets for live collaboration
+- File attachments or comment threads on tasks
+- Advanced reporting dashboards or analytics charts
+- Role-based access control beyond per-user isolation
+- Mobile-native apps (iOS / Android)
+- Third-party integrations (e.g., Slack, Jira)
 
 ## 3. User Flow
 
-A new visitor lands on the root URL and sees a welcome page with options to **Sign Up** or **Sign In**. If they choose Sign Up, they fill in their email, password, and hit “Create Account.” The form submits to `/api/auth/route.ts`, which hashes the password, creates a new user session or token, and redirects them to the dashboard. If any input is invalid, an inline error message explains the issue (e.g., “Password too short”).
+A new user visits the landing page and clicks “Sign Up.” They provide an email and password, which Better Auth processes securely. Upon successful registration, they’re redirected to the protected dashboard, which checks the session on the server (getSession) and renders via App Router. They see a sidebar with navigation links and a main area showing their current projects (initially empty).
 
-Once authenticated, the user is taken to the `/dashboard` route. Here they see a sidebar or header defined by `dashboard/layout.tsx`, and the main panel pulls in static data from `data.json`. They can log out (if that control is present), but otherwise their entire session is managed by server-side cookies or tokens. Returning users go directly to Sign In, submit credentials, and upon success they land back on `/dashboard`. Any unauthorized access to `/dashboard` redirects back to Sign In.
-
----
+From the dashboard, the user clicks “New Project,” fills in a modal form (name, description, due date), and submits. The front end calls the `/api/projects` endpoint (Create). The list of projects refreshes to include the newly created item, displayed as a card. Clicking a project card navigates to its detail page (`/projects/[projectId]`), where the user sees a task list. They can add, edit, or delete tasks via dialogs. All actions trigger secure API routes that use Zod to validate input, Drizzle ORM to update the database, and then refresh the UI.
 
 ## 4. Core Features
 
-- **Sign-Up Page (`/app/sign-up/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Sign-In Page (`/app/sign-in/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Authentication API (`/app/api/auth/route.ts`)**: Handles both registration and login based on HTTP method, integrates password hashing (bcrypt) and session or JWT logic.
-- **Global Layout (`/app/layout.tsx` + `globals.css`)**: Shared header, footer, and CSS resets across all pages.
-- **Dashboard Layout (`/app/dashboard/layout.tsx` + `dashboard/theme.css`)**: Sidebar or top nav for authenticated flows, section-specific styling.
-- **Dashboard Page (`/app/dashboard/page.tsx`)**: Reads `data.json`, renders it as cards or tables.
-- **Static Data Source (`/app/dashboard/data.json`)**: Example dataset to demo dynamic rendering.
-- **TypeScript Configuration**: `tsconfig.json` with strict mode and path aliases (if any).
-
----
+- **Authentication Module**: Sign up, sign in, session handling, protected routes
+- **Project Management**: CRUD operations for projects (name, description, due date)
+- **Task Management**: CRUD for tasks (status enum, due date, assignee)
+- **Dashboard & Sidebar**: Main page listing projects; sidebar with navigation links
+- **API Layer**: Next.js API routes under `app/api/projects` and `app/api/tasks`, secured by session checks
+- **Data Modeling**: Drizzle ORM schemas for `projects`, `tasks`, and linking to `users`
+- **UI Components**: Reusable cards, tables, dialogs, forms from shadcn/ui
+- **Validation**: Zod schemas for request body validation in API routes
+- **Theming**: Tailwind CSS v4 with dark mode support
+- **Dev & Deployment**: Docker Compose setup, environment variable management, Vercel deployment config
 
 ## 5. Tech Stack & Tools
 
-- **Framework**: Next.js (App Router) for file-based routing, SSR/SSG, and API routes.
-- **Language**: TypeScript for type safety.
-- **UI Library**: React 18 for component-based UI.
-- **Styling**: Plain CSS via `globals.css` (global reset) and `theme.css` (sectional styling). Can easily migrate to CSS Modules or Tailwind in the future.
-- **Backend**: Node.js runtime provided by Next.js API routes.
-- **Password Hashing**: bcrypt (npm package).
-- **Session/JWT**: NextAuth.js or custom JWT logic (to be decided in implementation).
-- **IDE & Dev Tools**: VS Code with ESLint, Prettier extensions. Optionally, Cursor.ai for AI-assisted coding.
-
----
+- **Frontend:** Next.js (App Router), React, TypeScript
+- **UI & Styling:** shadcn/ui library, Tailwind CSS v4
+- **Authentication:** Better Auth library integrated with Next.js middleware
+- **Backend & Database:** PostgreSQL, Drizzle ORM (type-safe schema definitions & queries)
+- **Validation:** Zod for runtime input validation
+- **Containerization:** Docker & Docker Compose
+- **Hosting:** Vercel (production), local Docker for development
+- **IDE / Plugins:** VS Code with TypeScript, ESLint, Prettier; optional Cursor or Windsurf for AI-assisted coding
+- **Optional AI Models:** (None required in v1)
 
 ## 6. Non-Functional Requirements
 
-- **Performance**: Initial page load under 200 ms on a standard broadband connection. API responses under 300 ms.
-- **Security**:
-  - HTTPS only in production.
-  - Proper CORS, CSRF protection for API routes.
-  - Secure password storage (bcrypt with salt).
-  - No credentials or secrets checked into version control.
-- **Scalability**: Structure must support adding database integration, caching layers, and advanced auth flows without rewiring core app.
-- **Usability**: Forms should give real-time feedback on invalid input. Layout must be responsive (mobile > 320 px).
-- **Maintainability**: Code must adhere to TypeScript strict mode. Linting & formatting enforced by ESLint/Prettier.
-
----
+- **Performance:** API response times under 200ms for typical CRUD requests; initial page load under 1 second on moderate connection
+- **Security:** Encrypted sessions, secure password storage, CSRF protection on forms, validation on both client & server
+- **Scalability:** Database indexing on keys (user_id, project_id) to handle growing data volumes
+- **Usability:** Responsive design across desktop/tablet; clear error messages and form validation feedback
+- **Reliability:** 99.9% uptime on deployed environment; error monitoring with logs
+- **Compliance:** GDPR-friendly user data handling; option to delete user data
 
 ## 7. Constraints & Assumptions
 
-- **No Database**: Dashboard uses only `data.json`; real database integration is deferred.
-- **Node Version**: Requires Node.js >= 14.
-- **Next.js Version**: Built on Next.js 13+ App Router.
-- **Authentication**: Assumes availability of bcrypt or NextAuth.js at implementation time.
-- **Hosting**: Targets serverless or Node.js-capable hosting (e.g., Vercel, Netlify).
-- **Browser Support**: Modern evergreen browsers; no IE11 support required.
-
----
+- The hosting environment supports Docker and PostgreSQL (via services like Heroku, DigitalOcean, or Vercel Postgres)
+- Better Auth library remains compatible with Next.js App Router
+- Drizzle ORM’s migrations via drizzle-kit work in CI/CD pipelines
+- Users will have modern browsers that support ES6+ and CSS variables (for dark mode)
+- No external real-time or third-party services are required in Phase 1
 
 ## 8. Known Issues & Potential Pitfalls
 
-- **Static Data Limitation**: `data.json` is only for demo. A real API or database will be needed to avoid stale data.
-  *Mitigation*: Define a clear interface for data fetching so swapping to a live endpoint is trivial.
-
-- **Global CSS Conflicts**: Using global styles can lead to unintended overrides.
-  *Mitigation*: Plan to migrate to CSS Modules or utility-first CSS in Phase 2.
-
-- **API Route Ambiguity**: Single `/api/auth/route.ts` handling both sign-up and sign-in could get complex.
-  *Mitigation*: Clearly branch on HTTP method (`POST /register` vs. `POST /login`) or split into separate files.
-
-- **Lack of Testing**: No test suite means regressions can slip in.
-  *Mitigation*: Build a minimal Jest + React Testing Library setup in an early iteration.
-
-- **Error Handling Gaps**: Client and server must handle edge cases (network failures, malformed input).
-  *Mitigation*: Define a standard error response schema and show user-friendly messages.
+- **Schema Evolution:** Drizzle migrations can fail on destructive changes; mitigate by planning schemas and using non-destructive migrations where possible.
+- **API Rate Limits:** Although low in v1, future scaling may hit database connection or Vercel function limits; plan caching and pooling strategies early.
+- **Data Consistency:** Race conditions when two tasks are created/updated simultaneously; resolve by database transactions or optimistic locking.
+- **Validation Gaps:** Incomplete Zod schemas may allow bad data; enforce schema coverage for every endpoint.
+- **Onboarding Complexity:** Docker setup can intimidate new contributors; provide an easy `npm run dev` fallback with local SQLite for demo purposes.
 
 ---
 
-This PRD should serve as the single source of truth for the AI model or any developer generating the next set of technical documents: Tech Stack Doc, Frontend Guidelines, Backend Structure, App Flow, File Structure, and IDE Rules. It contains all functional and non-functional requirements with no ambiguity, enabling seamless downstream development.
+This PRD should guide the AI model to generate subsequent technical documents—Tech Stack Details, Frontend Guidelines, Backend Structure, App Flow, File Structure, and IDE Integration rules—without ambiguity.
